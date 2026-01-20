@@ -1,0 +1,29 @@
+{
+  "name": "messenger-electron",
+  "version": "1.0.0",
+  "description": "Messenger desktop app",
+  "author": "Saeed",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.messenger.electron",
+    "productName": "Messenger",
+    "mac": {
+      "icon": "assets/icon.icns",
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.social-networking"
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.7.3"
+  }
+}
