@@ -1,10 +1,11 @@
 const { app, BrowserWindow, shell, session, Tray, Menu } = require('electron')
+const { autoUpdater } = require('electron-updater')
 const path = require('path')
 
 let mainWindow
 let tray
 
-// 🔐 Persistent cache
+// 🔐 Persistent cache (login থাকবে)
 app.setPath(
   'userData',
   path.join(app.getPath('home'), '.messenger-electron')
@@ -19,18 +20,18 @@ function createWindow() {
     webPreferences: {
       session: persistSession,
 
-      // 🔴 CRITICAL FOR CALLING
+      // 🔴 CRITICAL FOR MESSENGER CALLING
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: false,
       autoplayPolicy: 'no-user-gesture-required',
 
-      // 🔴 Disable site isolation (Messenger calling FIX)
+      // 🔴 Facebook Messenger WebRTC fix
       additionalArguments: ['--disable-site-isolation-trials']
     }
   })
 
-  // 🔴 USER AGENT OVERRIDE (Facebook Electron detection bypass)
+  // 🔴 User-Agent override (Electron detection bypass)
   mainWindow.webContents.setUserAgent(
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
   )
@@ -52,7 +53,7 @@ function createWindow() {
   })
 }
 
-// 🎤 Media permission (CORRECT & MINIMAL)
+// 🎤 Camera / Microphone permission (MANDATORY)
 app.on('web-contents-created', (_, contents) => {
   contents.session.setPermissionRequestHandler(
     (webContents, permission, callback) => {
@@ -68,6 +69,7 @@ app.on('web-contents-created', (_, contents) => {
 app.whenReady().then(() => {
   createWindow()
 
+  // 🔔 Tray
   tray = new Tray(path.join(__dirname, 'assets/tray.png'))
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -81,4 +83,7 @@ app.whenReady().then(() => {
       }
     ])
   )
+
+  // 🔄 AUTO UPDATE (GitHub Releases)
+  autoUpdater.checkForUpdatesAndNotify()
 })
